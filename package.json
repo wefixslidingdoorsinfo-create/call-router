@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מרכז שיחות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080b12;
+  --surface:  #0f1724;
+  --card:     #141e2e;
+  --card2:    #192436;
+  --border:   #1e2d44;
+  --border2:  #253552;
+  --text:     #dde6f0;
+  --muted:    #506480;
+  --muted2:   #3a4f68;
+  --accent:   #38bdf8;
+  --blue:     #3b82f6;
+  --purple:   #8b5cf6;
+  --green:    #10b981;
+  --amber:    #f59e0b;
+  --red:      #ef4444;
+  --indigo:   #6366f1;
+  --pink:     #ec4899;
+  --teal:     #14b8a6;
+  --sidebar-w: 220px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── Sidebar ── */
+.layout { display: flex; flex: 1; }
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  z-index: 50;
+}
+.sidebar-logo {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--blue), var(--accent));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.logo-text { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.logo-sub  { font-size: 11px; color: var(--muted); font-weight: 400; }
+.nav { padding: 12px; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  cursor: pointer; font-size: 14px; font-weight: 500;
+  color: var(--muted); transition: all 0.15s;
+  margin-bottom: 2px; border: none; background: none;
+  width: 100%; text-align: right;
+}
+.nav-item:hover { background: var(--card2); color: var(--text); }
+.nav-item.active { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(56,189,248,0.08)); color: var(--accent); }
+.nav-icon { font-size: 20px; flex-shrink: 0; }
+.live-pill {
+  margin: 0 12px 12px;
+  background: rgba(16,185,129,0.08);
+  border: 1px solid rgba(16,185,129,0.2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 500; color: var(--green);
+}
+.pulse { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+/* ── Main content ── */
+.main { margin-right: var(--sidebar-w); flex: 1; min-height: 100vh; }
+.tab-panel { display: none; padding: 28px 32px; }
+.tab-panel.active { display: block; }
+
+/* ── Page header ── */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+}
+.page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+.page-subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 10px;
+  font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 600;
+  cursor: pointer; border: none; transition: all 0.15s;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #2563eb; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--card2); color: var(--text); }
+.btn-danger { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+.btn-danger:hover { background: rgba(239,68,68,0.18); }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
+.btn-icon { padding: 7px 9px; }
+
+/* ── Stat cards ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px 20px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); border-color: var(--border2); }
+.stat-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.stat-icon { font-size: 22px; }
+.stat-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.stat-num { font-size: 38px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
+.stat-meta { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.stat-meta b { color: var(--text); font-weight: 600; }
+
+/* ── Section ── */
+.section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap; gap: 10px;
+}
+.section-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.filter-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-chip {
+  padding: 5px 12px; border-radius: 100px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border2); background: transparent; color: var(--muted);
+  cursor: pointer; font-family: 'Heebo', sans-serif; transition: all 0.15s;
+}
+.filter-chip:hover { color: var(--text); border-color: var(--muted2); }
+.filter-chip.active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+/* ── Table ── */
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 12px 18px; font-size: 11px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  background: rgba(0,0,0,.2); text-align: right; border-bottom: 1px solid var(--border);
+}
+tbody tr { border-bottom: 1px solid rgba(30,45,68,.5); transition: background .12s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,.02); }
+tbody td { padding: 12px 18px; font-size: 13px; vertical-align: middle; }
+
+/* ── Tags / badges ── */
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status-completed { background: rgba(16,185,129,.1); color: var(--green); border: 1px solid rgba(16,185,129,.2); }
+.status-ringing   { background: rgba(56,189,248,.1); color: var(--accent); border: 1px solid rgba(56,189,248,.2); }
+.status-no-answer { background: rgba(245,158,11,.1); color: var(--amber); border: 1px solid rgba(245,158,11,.2); }
+.status-busy      { background: rgba(239,68,68,.1);  color: var(--red);   border: 1px solid rgba(239,68,68,.2); }
+.status-failed    { background: rgba(239,68,68,.1);  color: var(--red);   border: 1px solid rgba(239,68,68,.2); }
+
+.phone-mono { font-family: 'Courier New', monospace; direction: ltr; display: inline-block; }
+.text-muted { color: var(--muted); }
+.text-sm    { font-size: 12px; }
+
+/* ── Number cards (incoming/forwarding) ── */
+.state-group { margin-bottom: 24px; }
+.state-header {
+  font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); padding: 0 0 10px; border-bottom: 1px solid var(--border);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.num-card {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+  transition: border-color 0.15s;
+}
+.num-card:hover { border-color: var(--border2); }
+.num-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.num-info { flex: 1; min-width: 0; }
+.num-label { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.num-city  { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.num-number { font-family: 'Courier New', monospace; font-size: 16px; font-weight: 600; direction: ltr; color: var(--accent); }
+.num-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.num-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); }
+.forward-label {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--muted);
+}
+.forward-to { color: var(--green); font-weight: 600; }
+.call-count { font-size: 12px; color: var(--muted); }
+
+/* ── Forwarding cards ── */
+.fwd-card {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  transition: border-color 0.15s;
+}
+.fwd-card:hover { border-color: var(--border2); }
+.fwd-card.is-default { border-color: rgba(16,185,129,.4); background: rgba(16,185,129,.04); }
+.fwd-left { display: flex; align-items: center; gap: 14px; }
+.fwd-avatar {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; flex-shrink: 0; color: #fff;
+}
+.fwd-name   { font-size: 15px; font-weight: 700; }
+.fwd-number { font-family: 'Courier New', monospace; font-size: 13px; color: var(--accent); direction: ltr; display: block; margin-top: 2px; }
+.default-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.25);
+  color: var(--green); font-size: 11px; font-weight: 700;
+  padding: 3px 9px; border-radius: 100px;
+}
+.fwd-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 18px; padding: 28px;
+  width: 90%; max-width: 480px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input, select {
+  width: 100%; background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 9px; padding: 10px 13px; color: var(--text);
+  font-family: 'Heebo', sans-serif; font-size: 14px; outline: none;
+  transition: border-color .15s;
+}
+input:focus, select:focus { border-color: var(--accent); }
+input::placeholder { color: var(--muted2); }
+select option { background: var(--surface); color: var(--text); }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── Empty / loading ── */
+.empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; display: block; }
+.loading-box { text-align: center; padding: 40px; color: var(--muted); }
+.spinner { width: 28px; height: 28px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
+.fade-in { animation: fadeIn .25s ease; }
+
+.color-bar { height: 3px; border-radius: 0 0 0 3px; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; border-radius: 3px 0 0 3px; }
+
+/* ── Tooltip ── */
+[data-tip] { position: relative; cursor: help; }
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--card2); border: 1px solid var(--border2);
+  border-radius: 100px; padding: 10px 20px;
+  font-size: 14px; font-weight: 500;
+  opacity: 0; transition: opacity .3s;
+  z-index: 2000; white-space: nowrap;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📞</div>
+    <div>
+      <div class="logo-text">מרכז שיחות</div>
+      <div class="logo-sub">ניהול קווים</div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" onclick="showTab('dashboard')" data-tab="dashboard">
+      <span class="nav-icon">📊</span> דשבורד
+    </button>
+    <button class="nav-item" onclick="showTab('incoming')" data-tab="incoming">
+      <span class="nav-icon">📥</span> קווים נכנסים
+    </button>
+    <button class="nav-item" onclick="showTab('forwarding')" data-tab="forwarding">
+      <span class="nav-icon">📤</span> קווי העברה
+    </button>
+  </nav>
+  <div class="live-pill">
+    <div class="pulse"></div>
+    פעיל — מתעדכן אוטומטית
+  </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+
+<!-- Dashboard Tab -->
+<div id="tab-dashboard" class="tab-panel active">
+  <div class="page-header">
+    <div>
+      <div class="page-title">📊 סקירה כללית</div>
+      <div class="page-subtitle">כל השיחות הנכנסות בזמן אמת</div>
+    </div>
+    <button class="btn btn-ghost" onclick="refreshAll()">🔄 רענן</button>
+  </div>
+  <div class="stats-grid" id="statsGrid">
+    <div class="loading-box"><div class="spinner"></div></div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📋 יומן שיחות</div>
+      <div class="filter-bar" id="callFilters">
+        <button class="filter-chip active" onclick="setCallFilter(this, '')" data-state="">הכל</button>
+      </div>
+    </div>
+    <div id="callLog"><div class="loading-box"><div class="spinner"></div><div>טוען...</div></div></div>
+  </div>
+</div>
+
+<!-- Incoming Numbers Tab -->
+<div id="tab-incoming" class="tab-panel">
+  <div class="page-header">
+    <div>
+      <div class="page-title">📥 קווים נכנסים</div>
+      <div class="page-subtitle">מספרי Twilio — מאורגנים לפי מדינה ועיר</div>
+    </div>
+    <button class="btn btn-primary" onclick="openIncomingModal()">➕ הוסף קו</button>
+  </div>
+  <div id="incomingList"><div class="loading-box"><div class="spinner"></div></div></div>
+</div>
+
+<!-- Forwarding Numbers Tab -->
+<div id="tab-forwarding" class="tab-panel">
+  <div class="page-header">
+    <div>
+      <div class="page-title">📤 קווי העברה</div>
+      <div class="page-subtitle">טלפונים שאליהם שיחות מועברות</div>
+    </div>
+    <button class="btn btn-primary" onclick="openForwardingModal()">➕ הוסף טלפון</button>
+  </div>
+  <div id="forwardingList"><div class="loading-box"><div class="spinner"></div></div></div>
+</div>
+
+</main>
+</div>
+
+<!-- ── Modal ── -->
+<div id="modal" class="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modalTitle">—</div>
+    <div id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal').classList.remove('open')">ביטול</button>
+      <button class="btn btn-primary" id="modalSave" onclick="saveModal()">שמור</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────
+let cfg   = { incomingNumbers: [], forwardingNumbers: [], defaultForwardId: null };
+let stats = [];
+let calls = [];
+let callFilter = '';
+let editingId   = null;
+let modalMode   = null; // 'incoming' | 'forwarding'
+let callStats   = {};
+
+const US_STATES = [
+  ['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],
+  ['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['FL','Florida'],['GA','Georgia'],
+  ['HI','Hawaii'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],
+  ['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],
+  ['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],
+  ['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],
+  ['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],
+  ['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],
+  ['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],['VT','Vermont'],
+  ['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming'],
+  ['DC','Washington DC'],
+];
+
+const STATE_COLORS = {
+  FL:'#10b981',NY:'#8b5cf6',CA:'#f59e0b',TX:'#ef4444',NC:'#3b82f6',
+  GA:'#14b8a6',IL:'#ec4899',WA:'#6366f1',CO:'#f97316',VA:'#84cc16',
+};
+
+function stateColor(s) { return STATE_COLORS[s] || '#38bdf8'; }
+
+// ── Tabs ──────────────────────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelector(`[data-tab="${id}"]`).classList.add('active');
+  if (id === 'incoming')   renderIncoming();
+  if (id === 'forwarding') renderForwarding();
+  if (id === 'dashboard')  renderDashboard();
+}
+
+// ── API helpers ───────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const r = await fetch(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return r.json();
+}
+
+async function loadAll() {
+  [cfg, { stats: stats, totalCalls: _ }, { calls }] = await Promise.all([
+    api('GET', '/api/config'),
+    api('GET', '/api/stats'),
+    api('GET', '/api/calls?limit=200'),
+  ]);
+  // build callStats map
+  callStats = {};
+  stats.forEach(s => { callStats[s.id] = s; });
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────
+async function renderDashboard() {
+  await loadAll();
+  renderStats();
+  renderCallFilters();
+  renderCallLog();
+}
+
+function renderStats() {
+  const grid = document.getElementById('statsGrid');
+  if (!stats.length) {
+    grid.innerHTML = `<div class="empty"><span class="empty-icon">📭</span>אין קווים נכנסים עדיין</div>`;
+    return;
+  }
+  const total = calls.length;
+  let html = `
+    <div class="stat-card">
+      <div class="stat-top"><span class="stat-icon">📞</span><span class="stat-label">סה"כ שיחות</span></div>
+      <div class="stat-num" style="color:var(--accent)">${total}</div>
+      <div class="stat-meta">כל הקווים</div>
+    </div>`;
+  stats.forEach(s => {
+    const col = stateColor(s.state);
+    const avg = s.answered > 0 ? Math.round(s.totalDuration / s.answered) : 0;
+    html += `
+      <div class="stat-card" style="border-top:3px solid ${col}">
+        <div class="stat-top">
+          <span class="stat-icon">${stateEmoji(s.state)}</span>
+          <span class="stat-label">${s.label || s.city}</span>
+        </div>
+        <div class="stat-num" style="color:${col}">${s.total}</div>
+        <div class="stat-meta">
+          <b>${s.answered}</b> ענו &nbsp;·&nbsp; <b>${s.missed}</b> פספסו &nbsp;·&nbsp; ממוצע <b>${fmtDur(avg)}</b>
+        </div>
+      </div>`;
+  });
+  grid.innerHTML = html;
+}
+
+function renderCallFilters() {
+  const bar = document.getElementById('callFilters');
+  const states = [...new Set(cfg.incomingNumbers.map(n => n.state).filter(Boolean))];
+  let html = `<button class="filter-chip ${callFilter===''?'active':''}" onclick="setCallFilter(this,'')" data-state="">הכל</button>`;
+  states.forEach(s => {
+    const name = US_STATES.find(x => x[0]===s)?.[1] || s;
+    html += `<button class="filter-chip ${callFilter===s?'active':''}" onclick="setCallFilter(this,'${s}')" data-state="${s}">${s} ${name}</button>`;
+  });
+  bar.innerHTML = html;
+}
+
+function setCallFilter(btn, state) {
+  callFilter = state;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCallLog();
+}
+
+function renderCallLog() {
+  const log = document.getElementById('callLog');
+  let filtered = callFilter ? calls.filter(c => c.state === callFilter) : calls;
+  if (!filtered.length) {
+    log.innerHTML = `<div class="empty"><span class="empty-icon">📭</span>אין שיחות עדיין</div>`;
+    return;
+  }
+  const rows = filtered.map(c => {
+    const sc = c.status === 'completed' ? 'status-completed'
+             : c.status === 'ringing'   ? 'status-ringing'
+             : c.status === 'no-answer' ? 'status-no-answer'
+             : c.status === 'busy'      ? 'status-busy' : 'status-failed';
+    const sl = c.status === 'completed' ? '✅ הושלמה'
+             : c.status === 'ringing'   ? '🔔 מצלצל'
+             : c.status === 'no-answer' ? '📵 לא ענו'
+             : c.status === 'busy'      ? '🔴 תפוס'    : '❌ נכשל';
+    return `<tr class="fade-in">
+      <td>
+        <div style="font-weight:600;font-size:13px">${c.label || c.to}</div>
+        <div class="text-sm text-muted">${c.city ? c.city + ' · ' + c.state : ''}</div>
+      </td>
+      <td><span class="phone-mono">${c.from}</span></td>
+      <td><span class="tag ${sc}"><span class="badge-dot"></span>${sl}</span></td>
+      <td class="text-muted text-sm">${fmtDur(c.duration)}</td>
+      <td>
+        <div class="text-sm text-muted">${c.forwardLabel || '—'}</div>
+      </td>
+      <td class="text-muted text-sm">${fmtTime(c.timestamp)}</td>
+    </tr>`;
+  }).join('');
+  log.innerHTML = `<table>
+    <thead><tr>
+      <th>קו</th><th>מתקשר</th><th>סטטוס</th><th>משך</th><th>הועבר אל</th><th>זמן</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// ── Incoming Numbers ──────────────────────────────────────────────────────
+function renderIncoming() {
+  const list = document.getElementById('incomingList');
+  if (!cfg.incomingNumbers.length) {
+    list.innerHTML = `<div class="empty"><span class="empty-icon">📥</span><div style="font-size:16px;font-weight:700;margin-bottom:8px">אין קווים עדיין</div><div style="font-size:13px;color:var(--muted)">הוסף את מספרי ה-Twilio שלך</div></div>`;
+    return;
+  }
+  // group by state
+  const byState = {};
+  cfg.incomingNumbers.forEach(n => {
+    const k = n.state || '—';
+    if (!byState[k]) byState[k] = [];
+    byState[k].push(n);
+  });
+
+  let html = '';
+  Object.entries(byState).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([state, nums]) => {
+    const stateName = US_STATES.find(x=>x[0]===state)?.[1] || state;
+    const col = stateColor(state);
+    html += `<div class="state-group">
+      <div class="state-header">
+        <span style="width:10px;height:10px;border-radius:50%;background:${col};display:inline-block"></span>
+        ${stateName} (${state}) — ${nums.length} קו${nums.length>1?'ות':''}
+      </div>
+      <div class="num-grid">`;
+    // group by city within state
+    const byCity = {};
+    nums.forEach(n => { const c = n.city||'—'; if(!byCity[c]) byCity[c]=[]; byCity[c].push(n); });
+    Object.entries(byCity).sort().forEach(([city, cityNums]) => {
+      cityNums.forEach(n => {
+        const fwdId = n.forwardToId || cfg.defaultForwardId;
+        const fwdNum = cfg.forwardingNumbers.find(f=>f.id===fwdId);
+        const s = callStats[n.id] || {};
+        const isDefault = !n.forwardToId;
+        html += `
+          <div class="num-card fade-in">
+            <div class="num-card-top">
+              <div class="num-info">
+                <div class="num-label">${n.label || city}</div>
+                <div class="num-city">${stateEmoji(state)} ${city}${city!==state?', '+state:''}</div>
+              </div>
+              <div class="num-actions">
+                <button class="btn btn-ghost btn-sm btn-icon" title="ערוך" onclick="openIncomingModal('${n.id}')">✏️</button>
+                <button class="btn btn-danger btn-sm btn-icon" title="מחק" onclick="deleteIncoming('${n.id}','${n.label||n.number}')">🗑️</button>
+              </div>
+            </div>
+            <div class="num-number">${n.number}</div>
+            <div class="num-footer">
+              <div class="forward-label">
+                ↪ <span class="forward-to">${fwdNum ? fwdNum.label : '—'}</span>
+                ${isDefault ? '<span class="text-muted text-sm">(ברירת מחדל)</span>' : ''}
+              </div>
+              <div class="call-count">${s.total||0} שיחות</div>
+            </div>
+          </div>`;
+      });
+    });
+    html += `</div></div>`;
+  });
+  list.innerHTML = html;
+}
+
+// ── Forwarding Numbers ────────────────────────────────────────────────────
+function renderForwarding() {
+  const list = document.getElementById('forwardingList');
+  if (!cfg.forwardingNumbers.length) {
+    list.innerHTML = `<div class="empty"><span class="empty-icon">📤</span><div style="font-size:16px;font-weight:700;margin-bottom:8px">אין טלפוני יעד</div><div style="font-size:13px;color:var(--muted)">הוסף טלפון אישי שיקבל את השיחות</div></div>`;
+    return;
+  }
+  let html = `<div class="num-grid">`;
+  cfg.forwardingNumbers.forEach(f => {
+    const isDef = f.id === cfg.defaultForwardId;
+    const initials = (f.label||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    html += `
+      <div class="fwd-card ${isDef?'is-default':''}">
+        <div class="fwd-left">
+          <div class="fwd-avatar">${initials}</div>
+          <div>
+            <div class="fwd-name">${f.label}</div>
+            <span class="fwd-number">${f.number}</span>
+            ${isDef ? '<span class="default-badge">⭐ ברירת מחדל</span>' : ''}
+          </div>
+        </div>
+        <div class="fwd-right">
+          ${!isDef ? `<button class="btn btn-ghost btn-sm" onclick="setDefault('${f.id}')">⭐ הפוך לברירת מחדל</button>` : ''}
+          <button class="btn btn-ghost btn-sm btn-icon" title="ערוך" onclick="openForwardingModal('${f.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" title="מחק" onclick="deleteForwarding('${f.id}','${f.label}')">🗑️</button>
+        </div>
+      </div>`;
+  });
+  html += `</div>`;
+  list.innerHTML = html;
+}
+
+// ── Modals ────────────────────────────────────────────────────────────────
+function openIncomingModal(id) {
+  modalMode = 'incoming';
+  editingId = id || null;
+  const n = id ? cfg.incomingNumbers.find(x => x.id === id) : null;
+  document.getElementById('modalTitle').textContent = id ? '✏️ עריכת קו נכנס' : '➕ הוספת קו נכנס';
+
+  const stateOpts = US_STATES.map(([code, name]) =>
+    `<option value="${code}" ${n?.state===code?'selected':''}>${code} — ${name}</option>`
+  ).join('');
+  const fwdOpts = cfg.forwardingNumbers.map(f =>
+    `<option value="${f.id}" ${n?.forwardToId===f.id?'selected':''} >${f.label} (${f.number})</option>`
+  ).join('');
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-group">
+      <label class="form-label">שם / תיוג הקו</label>
+      <input id="f_label" placeholder="למשל: Charlotte Main" value="${n?.label||''}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">מספר טלפון (Twilio)</label>
+      <input id="f_number" placeholder="+17041234567" value="${n?.number||''}" dir="ltr">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">מדינה (State)</label>
+        <select id="f_state"><option value="">-- בחר --</option>${stateOpts}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">עיר</label>
+        <input id="f_city" placeholder="Charlotte" value="${n?.city||''}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">העבר שיחות אל</label>
+      <select id="f_forwardTo">
+        <option value="">ברירת מחדל (${cfg.forwardingNumbers.find(f=>f.id===cfg.defaultForwardId)?.label || 'לא הוגדר'})</option>
+        ${fwdOpts}
+      </select>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function openForwardingModal(id) {
+  modalMode = 'forwarding';
+  editingId = id || null;
+  const f = id ? cfg.forwardingNumbers.find(x => x.id === id) : null;
+  document.getElementById('modalTitle').textContent = id ? '✏️ עריכת טלפון יעד' : '➕ הוספת טלפון יעד';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="form-group">
+      <label class="form-label">שם</label>
+      <input id="f_label" placeholder="למשל: John — iPhone" value="${f?.label||''}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">מספר טלפון</label>
+      <input id="f_number" placeholder="+19045551234" value="${f?.number||''}" dir="ltr">
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+}
+
+async function saveModal() {
+  const label  = document.getElementById('f_label')?.value.trim();
+  const number = document.getElementById('f_number')?.value.trim();
+  if (!number) { toast('נא להזין מספר טלפון'); return; }
+
+  if (modalMode === 'incoming') {
+    const state    = document.getElementById('f_state')?.value;
+    const city     = document.getElementById('f_city')?.value.trim();
+    const stateName = US_STATES.find(x=>x[0]===state)?.[1] || '';
+    const fwdVal   = document.getElementById('f_forwardTo')?.value || '';
+    const body = { label, number, state, stateName, city, forwardToId: fwdVal || null };
+    if (editingId) await api('PUT', `/api/incoming-numbers/${editingId}`, body);
+    else           await api('POST', '/api/incoming-numbers', body);
+    toast(editingId ? 'קו עודכן ✅' : 'קו נוסף ✅');
+  } else {
+    const body = { label, number };
+    if (editingId) await api('PUT', `/api/forwarding-numbers/${editingId}`, body);
+    else           await api('POST', '/api/forwarding-numbers', body);
+    toast(editingId ? 'טלפון עודכן ✅' : 'טלפון נוסף ✅');
+  }
+
+  document.getElementById('modal').classList.remove('open');
+  await loadAll();
+  if (modalMode === 'incoming')   renderIncoming();
+  if (modalMode === 'forwarding') renderForwarding();
+}
+
+async function deleteIncoming(id, name) {
+  if (!confirm(`למחוק את הקו "${name}"?`)) return;
+  await api('DELETE', `/api/incoming-numbers/${id}`);
+  await loadAll();
+  renderIncoming();
+  toast('קו נמחק');
+}
+
+async function deleteForwarding(id, name) {
+  if (!confirm(`למחוק את הטלפון "${name}"?`)) return;
+  await api('DELETE', `/api/forwarding-numbers/${id}`);
+  await loadAll();
+  renderForwarding();
+  toast('טלפון נמחק');
+}
+
+async function setDefault(id) {
+  await api('PUT', '/api/settings', { defaultForwardId: id });
+  await loadAll();
+  renderForwarding();
+  toast('ברירת מחדל עודכנה ✅');
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function fmtDur(s) {
+  if (!s && s !== 0) return '—';
+  const m = Math.floor(s/60), sec = s%60;
+  return m > 0 ? `${m}:${String(sec).padStart(2,'0')}` : `${s}שנ'`;
+}
+function fmtTime(iso) {
+  const d = new Date(iso), now = new Date(), diff = now - d;
+  if (diff < 60000)    return 'עכשיו';
+  if (diff < 3600000)  return `לפני ${Math.floor(diff/60000)} דק'`;
+  if (diff < 86400000) return d.toLocaleTimeString('he-IL', {hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString('he-IL', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+function stateEmoji(s) {
+  const map = {FL:'🌴',NY:'🗽',CA:'🌞',TX:'⭐',NC:'🏙️',GA:'🍑',IL:'🌆',WA:'🌲',CO:'⛰️',VA:'🦅',FL:'🌴',MA:'🦞',NV:'🎰',AZ:'🌵',HI:'🌺'};
+  return map[s] || '📍';
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+async function refreshAll() {
+  const activeTab = document.querySelector('.tab-panel.active')?.id?.replace('tab-','');
+  if (activeTab === 'dashboard') renderDashboard();
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────
+(async () => {
+  await loadAll();
+  renderDashboard();
+  setInterval(async () => {
+    if (document.getElementById('tab-dashboard').classList.contains('active')) {
+      await loadAll();
+      renderStats();
+      renderCallLog();
+    }
+  }, 30000);
+})();
+</script>
+</body>
+</html>
